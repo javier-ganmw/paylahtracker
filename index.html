@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayLah Tracker — Monthly Expense Analyser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#C0392B;--green:#27AE60;--amber:#E67E22;--blue:#2980B9;
+  --bg:#FAFAF8;--bg2:#F3F2EE;--bg3:#E8E7E1;
+  --card:#FFFFFF;
+  --t1:#1A1A18;--t2:#5A5A56;--t3:#9A9A94;
+  --bd:rgba(26,26,24,0.1);--bd2:rgba(26,26,24,0.18);
+  --accent:#C0392B;--accent2:#E8DDD5;
+  --r:12px;--rm:8px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 4px 12px rgba(0,0,0,0.04);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#18181A;--bg2:#222224;--bg3:#2C2C2E;
+    --card:#222224;
+    --t1:#F0F0EC;--t2:#A0A09A;--t3:#606060;
+    --bd:rgba(240,240,236,0.1);--bd2:rgba(240,240,236,0.18);
+    --accent2:#3A2A24;
+    --shadow:0 1px 3px rgba(0,0,0,0.3),0 4px 12px rgba(0,0,0,0.2);
+  }
+}
+html{font-size:16px;-webkit-font-smoothing:antialiased}
+body{font-family:'DM Sans',sans-serif;color:var(--t1);background:var(--bg);min-height:100vh}
+
+/* NAV */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:56px;
+  border-bottom:0.5px solid var(--bd);
+  background:var(--bg);position:sticky;top:0;z-index:100;
+}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:28px;height:28px;background:var(--accent);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:500}
+.nav-title{font-family:'DM Serif Display',serif;font-size:18px;letter-spacing:-0.3px}
+.nav-sub{font-size:12px;color:var(--t3);margin-top:1px}
+#api-toggle-btn{
+  font-size:12px;color:var(--t2);background:var(--bg2);border:0.5px solid var(--bd2);
+  border-radius:100px;padding:5px 14px;cursor:pointer;font-family:'DM Sans',sans-serif;
+  transition:all .15s;display:flex;align-items:center;gap:5px
+}
+#api-toggle-btn:hover{background:var(--bg3)}
+
+/* API KEY PANEL */
+#api-panel{
+  background:var(--accent2);border-bottom:0.5px solid var(--bd);
+  padding:12px 2rem;display:none;align-items:center;gap:12px;flex-wrap:wrap
+}
+#api-panel label{font-size:13px;color:var(--t2);white-space:nowrap}
+#api-key-input{
+  flex:1;min-width:240px;max-width:420px;font-size:13px;padding:7px 12px;
+  border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--card);
+  color:var(--t1);font-family:'DM Sans',sans-serif;outline:none
+}
+#api-key-input:focus{border-color:var(--accent)}
+.api-status{font-size:12px;color:var(--t3)}
+.api-status.active{color:var(--green)}
+
+/* MAIN */
+main{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+
+/* UPLOAD */
+#upload-section{text-align:center;padding:4rem 0 3rem}
+.upload-eyebrow{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+#upload-section h1{font-family:'DM Serif Display',serif;font-size:42px;font-weight:400;letter-spacing:-1px;line-height:1.15;margin-bottom:12px}
+#upload-section h1 em{font-style:italic;color:var(--accent)}
+#upload-section p{font-size:15px;color:var(--t2);max-width:480px;margin:0 auto 2.5rem;line-height:1.6}
+
+#drop-zone{
+  border:1.5px dashed var(--bd2);border-radius:16px;padding:3rem 2rem;
+  cursor:pointer;transition:all .2s;background:var(--card);
+  max-width:480px;margin:0 auto;box-shadow:var(--shadow)
+}
+#drop-zone:hover,#drop-zone.drag{border-color:var(--accent);background:var(--accent2)}
+#drop-zone .dz-icon{font-size:36px;color:var(--accent);margin-bottom:14px}
+#drop-zone h3{font-size:17px;font-weight:500;margin-bottom:6px}
+#drop-zone p{font-size:13px;color:var(--t2);line-height:1.5}
+.privacy-note{display:flex;align-items:center;gap:6px;justify-content:center;
+  font-size:12px;color:var(--t3);margin-top:1.5rem}
+
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 20px;border-radius:var(--rm);
+  border:0.5px solid var(--bd2);background:var(--card);color:var(--t1);font-size:14px;
+  font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;font-weight:500;text-decoration:none}
+.btn:hover{background:var(--bg2)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{opacity:.88;background:var(--accent)}
+#file-input{display:none}
+
+/* LOADING */
+#loading-section{display:none;text-align:center;padding:5rem 0}
+.spinner{width:40px;height:40px;border:2.5px solid var(--bd);border-top-color:var(--accent);
+  border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-msg{font-size:15px;color:var(--t2)}
+.loading-sub{font-size:13px;color:var(--t3);margin-top:6px}
+
+/* ERROR */
+#error-box{display:none;background:#FEF0EE;border:0.5px solid #F5C4B3;color:#993C1D;
+  border-radius:var(--rm);padding:12px 16px;margin-bottom:1.5rem;font-size:14px;
+  display:none;align-items:center;gap:8px}
+@media(prefers-color-scheme:dark){#error-box{background:#3A1A12;border-color:#7A2C1A;color:#F0957B}}
+
+/* DASHBOARD */
+#dashboard{display:none}
+
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;
+  gap:12px;margin-bottom:1.5rem;flex-wrap:wrap;padding-bottom:1.5rem;border-bottom:0.5px solid var(--bd)}
+.dash-name{font-size:13px;color:var(--t2);margin-top:4px}
+.dash-period{font-size:12px;color:var(--t3);background:var(--bg2);border:0.5px solid var(--bd);
+  border-radius:100px;padding:4px 12px;font-weight:500}
+.dash-h1{font-family:'DM Serif Display',serif;font-size:30px;font-weight:400;letter-spacing:-.5px}
+
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow)}
+.metric-label{font-size:11px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.metric-value{font-size:24px;font-weight:400;font-family:'DM Serif Display',serif;letter-spacing:-.5px;line-height:1}
+.metric-sub{font-size:12px;color:var(--t3);margin-top:5px}
+.v-red{color:var(--red)}
+.v-green{color:var(--green)}
+.v-amber{color:var(--amber)}
+
+.insight-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:1.5rem}
+.insight{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--r);
+  padding:14px 16px;box-shadow:var(--shadow);border-left:3px solid transparent}
+.insight.warn{border-left-color:var(--amber)}
+.insight.info{border-left-color:var(--blue)}
+.insight.good{border-left-color:var(--green)}
+.insight.danger{border-left-color:var(--red)}
+.insight-title{font-size:13px;font-weight:500;margin-bottom:5px}
+.insight-body{font-size:12px;color:var(--t2);line-height:1.55}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+.card{background:var(--card);border:0.5px solid var(--bd);border-radius:var(--r);
+  padding:1.25rem 1.25rem 1rem;box-shadow:var(--shadow);margin-bottom:14px}
+.card-title{font-size:11px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+
+.chart-wrap{position:relative;width:100%;height:220px}
+.chart-wrap-tall{position:relative;width:100%;height:280px}
+
+.cat-list{list-style:none}
+.cat-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--bd)}
+.cat-item:last-child{border-bottom:none}
+.cat-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.cat-name{flex:1;font-size:13px}
+.cat-bar-wrap{width:72px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.cat-bar{height:100%;border-radius:3px}
+.cat-amt{font-size:13px;font-weight:500;min-width:60px;text-align:right}
+.cat-pct{font-size:12px;color:var(--t3);min-width:38px;text-align:right}
+
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.f-btn{font-size:12px;padding:5px 14px;border-radius:100px;border:0.5px solid var(--bd2);
+  background:var(--bg);cursor:pointer;color:var(--t2);font-family:'DM Sans',sans-serif;
+  transition:all .15s}
+.f-btn.on{background:var(--t1);color:var(--bg);border-color:var(--t1)}
+
+.tx-wrap{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--t3);text-transform:uppercase;
+  letter-spacing:.06em;padding:6px 8px 10px;border-bottom:0.5px solid var(--bd);white-space:nowrap}
+td{padding:9px 8px;border-bottom:0.5px solid var(--bd);vertical-align:middle;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg2)}
+.tag{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:100px;white-space:nowrap}
+.amt-db{color:var(--red);font-weight:500}
+.amt-cr{color:var(--green);font-weight:500}
+
+.search-input{
+  width:100%;padding:8px 12px;border:0.5px solid var(--bd2);border-radius:var(--rm);
+  background:var(--bg);color:var(--t1);font-size:13px;font-family:'DM Sans',sans-serif;
+  outline:none;margin-bottom:12px
+}
+.search-input:focus{border-color:var(--accent)}
+
+footer{text-align:center;padding:3rem 0 2rem;font-size:12px;color:var(--t3);border-top:0.5px solid var(--bd);margin-top:2rem}
+footer a{color:var(--t3);text-decoration:underline}
+
+.ai-badge{font-size:11px;padding:2px 8px;border-radius:100px;
+  background:#EAF3DE;color:#3B6D11;border:0.5px solid #97C459;font-weight:500}
+.rule-badge{font-size:11px;padding:2px 8px;border-radius:100px;
+  background:#E6F1FB;color:#185FA5;border:0.5px solid #85B7EB;font-weight:500}
+@media(prefers-color-scheme:dark){
+  .ai-badge{background:#1A3008;color:#97C459;border-color:#3B6D11}
+  .rule-badge{background:#042C53;color:#85B7EB;border-color:#185FA5}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">P</div>
+    <div>
+      <div class="nav-title">PayLah Tracker</div>
+    </div>
+  </div>
+  <button id="api-toggle-btn" onclick="toggleApiPanel()">
+    ✦ Gemini AI Key <span id="api-indicator">○</span>
+  </button>
+</nav>
+
+<div id="api-panel">
+  <label for="api-key-input">Gemini API Key (free at aistudio.google.com):</label>
+  <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off"
+    oninput="onApiKeyChange(this.value)">
+  <span class="api-status" id="api-status">Not set — using smart rules</span>
+  <button class="btn" style="font-size:12px;padding:5px 12px" onclick="clearApiKey()">Clear</button>
+</div>
+
+<main>
+  <div id="error-box" role="alert"></div>
+
+  <!-- UPLOAD -->
+  <section id="upload-section">
+    <div class="upload-eyebrow">DBS PayLah Statement Analyser</div>
+    <h1>Understand where your<br><em>money actually goes</em></h1>
+    <p>Upload your monthly PayLah PDF and instantly see a full breakdown of your spending — by category, by day, every transaction.</p>
+
+    <div id="drop-zone" role="button" tabindex="0" aria-label="Upload PayLah PDF statement">
+      <div class="dz-icon">📄</div>
+      <h3>Drop your statement here</h3>
+      <p>Drag & drop a DBS PayLah PDF<br>or click to browse your files</p>
+      <button class="btn btn-primary" style="margin-top:18px" onclick="event.stopPropagation();document.getElementById('file-input').click()">
+        Choose PDF
+      </button>
+      <input type="file" id="file-input" accept=".pdf">
+    </div>
+
+    <div class="privacy-note">
+      🔒 Your PDF is processed entirely in your browser — nothing is uploaded or stored
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section id="loading-section" aria-live="polite">
+    <div class="spinner"></div>
+    <div id="loading-msg">Reading your statement…</div>
+    <div class="loading-sub" id="loading-sub"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard">
+    <div class="dash-header">
+      <div>
+        <div class="dash-h1">Spending Overview</div>
+        <div class="dash-name" id="dash-name"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="dash-period" id="dash-period"></span>
+        <span id="method-badge"></span>
+        <button class="btn" onclick="resetApp()">↺ New statement</button>
+      </div>
+    </div>
+
+    <div class="metric-grid" id="metric-grid"></div>
+    <div class="insight-row" id="insight-row"></div>
+
+    <div class="two-col">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">Spending by category</div>
+        <div class="chart-wrap">
+          <canvas id="donutChart" role="img" aria-label="Donut chart of spending by category"></canvas>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-title">Category breakdown</div>
+        <ul class="cat-list" id="cat-list"></ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-title">Daily spending</div>
+      <div class="chart-wrap-tall">
+        <canvas id="timelineChart" role="img" aria-label="Bar chart of daily spending"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div class="card-title" style="margin:0">All transactions</div>
+        <div class="filter-row">
+          <button class="f-btn on" onclick="setFilter('all',this)">All</button>
+          <button class="f-btn" onclick="setFilter('DB',this)">Debits</button>
+          <button class="f-btn" onclick="setFilter('CR',this)">Credits</button>
+        </div>
+      </div>
+      <input type="text" class="search-input" id="tx-search" placeholder="Search transactions…" oninput="renderTable()">
+      <div class="tx-wrap">
+        <table>
+          <thead><tr>
+            <th style="width:68px">Date</th>
+            <th>Description</th>
+            <th style="width:110px">Category</th>
+            <th style="width:76px;text-align:right">Amount</th>
+            <th style="width:46px;text-align:center">Type</th>
+          </tr></thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+      <div id="tx-count" style="font-size:12px;color:var(--t3);margin-top:10px;text-align:right"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>PayLah Tracker — processes your PDF locally in your browser. No data is sent anywhere.</p>
+  <p style="margin-top:6px">Built for DBS PayLah statements · <a href="https://aistudio.google.com" target="_blank">Get a free Gemini API key</a></p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let allTx = [];
+let txFilter = 'all';
+let geminiKey = '';
+let donutInst = null, timelineInst = null;
+
+// ─── Category colours ─────────────────────────────────────────────────────────
+const CAT_COLORS = {
+  'Food & Dining':   '#C0392B',
+  'Transport':       '#E67E22',
+  'Groceries':       '#27AE60',
+  'Healthcare':      '#8E44AD',
+  'Shopping':        '#2980B9',
+  'Money Transfer':  '#7F8C8D',
+  'Entertainment':   '#D4537E',
+  'Utilities':       '#16A085',
+  'Bakery & Cafe':   '#E8A838',
+  'Other':           '#95A5A6'
+};
+
+// ─── Rule-based categoriser ───────────────────────────────────────────────────
+function ruleCategory(desc) {
+  const d = desc.toUpperCase();
+  // Money transfers
+  if (/^SEND MONEY TO\s+\d/.test(d)) return 'Money Transfer';
+  if (/^PAYNOW [A-Z]+\s+[A-Z]+/.test(d) && !/QASHIER|FOMO|VIRTUE|RAY FOOD|HO CHIAK|JIAK SONG|GAN JI|GLOBAL CUI|MEWTANTS|CITADINES|KK|WINNIE/.test(d)) return 'Money Transfer';
+  if (/PAYNOW TERENCE|PAYNOW MANXIANG|PAYNOW MUTTON KIN|PAYNOW WINNIE/.test(d)) return 'Money Transfer';
+
+  // Transport
+  if (/FOMO PAY|RAZER MERC|TRANSIT|SMRT|SBS|GRAB.*TRANS|COMFORT/.test(d)) return 'Transport';
+
+  // Healthcare
+  if (/VIRTUE MED|CLINIC|PHARMACY|HOSPITAL|DENTAL|DOCTOR|HEALTH/.test(d)) return 'Healthcare';
+
+  // Utilities / Accommodation
+  if (/CITADINES|HOTEL|AIRBNB|TOWN COUNCIL|SP GROUP|TELCO|SINGTEL|STARHUB|M1/.test(d)) return 'Utilities';
+
+  // Entertainment
+  if (/MEWTANTS|CINEMA|SHAW|GV |NETFLIX|SPOTIFY|STEAM|GAME/.test(d)) return 'Entertainment';
+
+  // Bakery / Cafe
+  if (/BARCOOK|BREAD|BAKERY|COFFEE|CAFE|STARBUCKS|TOAST/.test(d)) return 'Bakery & Cafe';
+
+  // Groceries
+  if (/FAIRPRICE|GIANT|COLD STORAGE|SHENG SIONG|MARKET|PROVISION|NTUC/.test(d)) return 'Groceries';
+
+  // Shopping / Retail
+  if (/QASHIER|LAZADA|SHOPEE|ZALORA|UNIQLO|H&M|COTTON ON/.test(d)) return 'Shopping';
+
+  // Named food vendors — hawker / restaurant keywords
+  if (/KITCHEN|THAI|SOYA|ROJAK|COOKED|FRUITS|TIAO|RICE|NOODLE|MIXED|CHICKEN|SATAY|CURRY|WESTERN|CHINESE|MALAY|INDIAN|RESTAURANT|EATERY|FOOD|CAFE|MAKAN|SHAO|SARA|KONAK|HEAVENS|ORCHID|HANIF|AL HANIF|HUANG PU|SOON LEE|HE LE|JIA LE|YONG|TEO CHENG|CRISPY|HENG HUAT|GOOD LUCK|XIN QUAN|SUN DAZED|28 COOKED|CS 65|XYD|12 MIXED|78A|YOU TIAO|HONG LEE|GLOBAL CUI|RAY FOOD|HO CHIAK|JIAK SONG|GAN JI|KK|WINNIE|FOMO PAY P|QASHIER-SL|QASHIER-KI|QASHIER-QI|QASHIER-CH/.test(d)) return 'Food & Dining';
+
+  return 'Food & Dining'; // default for unlabelled PayLah hawker stalls
+}
+
+// ─── Gemini categoriser ───────────────────────────────────────────────────────
+async function geminiCategorise(descriptions) {
+  const prompt = `You are a Singapore expense categoriser for DBS PayLah transactions.
+Assign each merchant name ONE category from: Food & Dining, Transport, Groceries, Healthcare, Shopping, Money Transfer, Entertainment, Utilities, Bakery & Cafe, Other.
+
+Rules:
+- "SEND MONEY TO [number]", "PAYNOW [person name]" = Money Transfer
+- FOMO PAY, Razer Merchant = Transport (transit card top-ups)
+- Hawker stalls, food courts, restaurants = Food & Dining
+- Medical/clinic = Healthcare
+- Bakeries, cafes = Bakery & Cafe
+- Qashier (POS system) = Food & Dining unless context says otherwise
+
+Reply ONLY with a JSON array of strings, one per input, same order. No markdown, no explanation.
+
+Input: ${JSON.stringify(descriptions)}`;
+
+  const resp = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    }
+  );
+  if (!resp.ok) throw new Error('Gemini API error: ' + resp.status);
+  const data = await resp.json();
+  const raw = data.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim();
+  return JSON.parse(raw);
+}
+
+// ─── PDF extraction ───────────────────────────────────────────────────────────
+async function extractText(file) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(s => s.str).join(' ') + '\n';
+  }
+  return text;
+}
+
+// ─── Transaction parser ───────────────────────────────────────────────────────
+function parseTx(text) {
+  const txs = [];
+  const full = text.split(/\n/).map(l => l.trim()).filter(Boolean).join('\n');
+  const re = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))\s+(.*?)\s+REF\s*NO[.:]+\s*\S+\s+([\d.]+)\s+(DB|CR)/gi;
+  let m;
+  while ((m = re.exec(full)) !== null) {
+    txs.push({ date: m[1].trim(), description: m[2].trim(), amount: parseFloat(m[3]), type: m[4].toUpperCase() });
+  }
+  return txs;
+}
+
+function extractMeta(text) {
+  const nameM = text.match(/NEW TRANSACTIONS\s+([A-Z][A-Z ]+)/i);
+  const dateM = text.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4})/i);
+  return {
+    name: nameM ? nameM[1].trim().replace(/\s+/g,' ') : '',
+    date: dateM ? dateM[1] : ''
+  };
+}
+
+// ─── UI helpers ───────────────────────────────────────────────────────────────
+function setLoading(msg, sub) {
+  document.getElementById('upload-section').style.display = 'none';
+  document.getElementById('loading-section').style.display = 'block';
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loading-msg').textContent = msg;
+  document.getElementById('loading-sub').textContent = sub || '';
+}
+function showErr(msg) {
+  const b = document.getElementById('error-box');
+  b.textContent = '⚠ ' + msg;
+  b.style.display = 'flex';
+  document.getElementById('loading-section').style.display = 'none';
+  document.getElementById('upload-section').style.display = 'block';
+}
+function resetApp() {
+  allTx = [];
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('upload-section').style.display = 'block';
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('file-input').value = '';
+  document.getElementById('tx-search').value = '';
+  txFilter = 'all';
+}
+
+// ─── Drop zone ────────────────────────────────────────────────────────────────
+const dz = document.getElementById('drop-zone');
+const fi = document.getElementById('file-input');
+dz.addEventListener('click', () => fi.click());
+dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fi.click(); });
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
+fi.addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); });
+
+// ─── API panel ────────────────────────────────────────────────────────────────
+function toggleApiPanel() {
+  const p = document.getElementById('api-panel');
+  p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+}
+function onApiKeyChange(val) {
+  geminiKey = val.trim();
+  const s = document.getElementById('api-status');
+  const ind = document.getElementById('api-indicator');
+  if (geminiKey) {
+    s.textContent = '✓ Gemini AI active'; s.className = 'api-status active';
+    ind.textContent = '●';
+  } else {
+    s.textContent = 'Not set — using smart rules'; s.className = 'api-status';
+    ind.textContent = '○';
+  }
+}
+function clearApiKey() {
+  document.getElementById('api-key-input').value = '';
+  onApiKeyChange('');
+}
+
+// ─── Main process ─────────────────────────────────────────────────────────────
+async function processFile(file) {
+  if (!file.name.toLowerCase().endsWith('.pdf')) { showErr('Please upload a PDF file.'); return; }
+  try {
+    setLoading('Reading your statement…');
+    const text = await extractText(file);
+    setLoading('Parsing transactions…');
+    const raw = parseTx(text);
+    if (!raw.length) { showErr('No transactions found. Please upload a DBS PayLah statement PDF.'); return; }
+
+    let usedGemini = false;
+    if (geminiKey) {
+      setLoading('Categorising with Gemini AI…', 'This may take a few seconds');
+      try {
+        const dbOnly = raw.filter(t => t.type === 'DB');
+        const descs = dbOnly.map(t => t.description);
+        const cats = await geminiCategorise(descs);
+        let ci = 0;
+        allTx = raw.map(t => {
+          if (t.type === 'DB') return { ...t, category: cats[ci++] || 'Other' };
+          return { ...t, category: 'Top-up' };
+        });
+        usedGemini = true;
+      } catch (e) {
+        console.warn('Gemini failed, falling back to rules:', e);
+        allTx = raw.map(t => ({ ...t, category: t.type === 'CR' ? 'Top-up' : ruleCategory(t.description) }));
+      }
+    } else {
+      allTx = raw.map(t => ({ ...t, category: t.type === 'CR' ? 'Top-up' : ruleCategory(t.description) }));
+    }
+
+    const meta = extractMeta(text);
+    renderDashboard(meta, usedGemini);
+  } catch (e) {
+    console.error(e);
+    showErr('Something went wrong: ' + e.message);
+  }
+}
+
+// ─── Dashboard ────────────────────────────────────────────────────────────────
+function renderDashboard(meta, usedGemini) {
+  document.getElementById('loading-section').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+
+  if (meta.name) document.getElementById('dash-name').textContent = meta.name;
+
+  const debits = allTx.filter(t => t.type === 'DB');
+  const topups = allTx.filter(t => t.type === 'CR');
+  const totalSpent = debits.reduce((s, t) => s + t.amount, 0);
+  const totalTopup = topups.reduce((s, t) => s + t.amount, 0);
+  const avgTx = debits.length ? totalSpent / debits.length : 0;
+  const maxTx = debits.length ? Math.max(...debits.map(t => t.amount)) : 0;
+
+  // Period
+  const months = [...new Set(allTx.map(t => t.date.split(' ')[1]))];
+  document.getElementById('dash-period').textContent = months.length > 1 ? months.join(' – ') + ' 2026' : (months[0] || '') + ' 2026';
+  document.getElementById('method-badge').innerHTML = usedGemini
+    ? '<span class="ai-badge">✦ Gemini AI</span>'
+    : '<span class="rule-badge">⚙ Smart Rules</span>';
+
+  // Metrics
+  document.getElementById('metric-grid').innerHTML = `
+    <div class="metric"><div class="metric-label">Total spent</div><div class="metric-value v-red">S$${totalSpent.toFixed(2)}</div><div class="metric-sub">${debits.length} payments</div></div>
+    <div class="metric"><div class="metric-label">Avg per payment</div><div class="metric-value">S$${avgTx.toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Largest payment</div><div class="metric-value v-amber">S$${maxTx.toFixed(2)}</div></div>
+    <div class="metric"><div class="metric-label">Wallet top-ups</div><div class="metric-value v-green">S$${totalTopup.toFixed(2)}</div><div class="metric-sub">${topups.length} top-ups</div></div>
+  `;
+
+  // Category totals
+  const catTotals = {};
+  debits.forEach(t => { catTotals[t.category] = (catTotals[t.category] || 0) + t.amount; });
+  const sorted = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+  const topCat = sorted[0] ? sorted[0][0] : '';
+  const foodAmt = catTotals['Food & Dining'] || 0;
+  const foodPct = totalSpent ? (foodAmt / totalSpent * 100) : 0;
+  const transferAmt = catTotals['Money Transfer'] || 0;
+
+  // Insights
+  document.getElementById('insight-row').innerHTML = `
+    <div class="insight warn">
+      <div class="insight-title">Top category: ${topCat}</div>
+      <div class="insight-body">S$${(catTotals[topCat] || 0).toFixed(2)} · ${totalSpent ? ((catTotals[topCat] || 0) / totalSpent * 100).toFixed(0) : 0}% of total spending</div>
+    </div>
+    <div class="insight ${foodPct > 45 ? 'danger' : 'info'}">
+      <div class="insight-title">Food & Dining</div>
+      <div class="insight-body">S$${foodAmt.toFixed(2)} (${foodPct.toFixed(0)}%)${foodPct > 45 ? ' — quite high, consider budgeting' : ' — reasonable for Singapore!'}</div>
+    </div>
+    ${transferAmt > 0 ? `<div class="insight good"><div class="insight-title">Money Transfers</div><div class="insight-body">S$${transferAmt.toFixed(2)} sent to others this period</div></div>` : ''}
+    <div class="insight info">
+      <div class="insight-title">Payment frequency</div>
+      <div class="insight-body">${debits.length} transactions · ~${(debits.length / 30).toFixed(1)}/day on average</div>
+    </div>
+  `;
+
+  // Donut chart
+  const labels = sorted.map(([k]) => k);
+  const vals = sorted.map(([, v]) => parseFloat(v.toFixed(2)));
+  const colors = labels.map(l => CAT_COLORS[l] || '#95A5A6');
+  if (donutInst) donutInst.destroy();
+  donutInst = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: vals, backgroundColor: colors, borderWidth: 2, borderColor: getComputedStyle(document.documentElement).getPropertyValue('--card').trim() || '#fff', hoverOffset: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '66%',
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ' S$' + ctx.raw.toFixed(2) + ' (' + (ctx.raw / totalSpent * 100).toFixed(1) + '%)' } }
+      }
+    }
+  });
+
+  // Cat list
+  const cl = document.getElementById('cat-list');
+  cl.innerHTML = '';
+  const maxV = sorted[0] ? sorted[0][1] : 1;
+  sorted.forEach(([cat, amt]) => {
+    const li = document.createElement('li'); li.className = 'cat-item';
+    const col = CAT_COLORS[cat] || '#95A5A6';
+    li.innerHTML = `<span class="cat-dot" style="background:${col}"></span>
+      <span class="cat-name">${cat}</span>
+      <span class="cat-bar-wrap"><span class="cat-bar" style="width:${(amt/maxV*100).toFixed(0)}%;background:${col}"></span></span>
+      <span class="cat-amt">S$${amt.toFixed(2)}</span>
+      <span class="cat-pct">${(amt/totalSpent*100).toFixed(1)}%</span>`;
+    cl.appendChild(li);
+  });
+
+  // Timeline chart
+  const dayMap = {};
+  debits.forEach(t => { dayMap[t.date] = (dayMap[t.date] || 0) + t.amount; });
+  const MONTH_ORDER = { Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12 };
+  const dayEntries = Object.entries(dayMap).sort((a, b) => {
+    const pa = a[0].split(' '), pb = b[0].split(' ');
+    return (MONTH_ORDER[pa[1]] * 100 + parseInt(pa[0])) - (MONTH_ORDER[pb[1]] * 100 + parseInt(pb[0]));
+  });
+  if (timelineInst) timelineInst.destroy();
+  timelineInst = new Chart(document.getElementById('timelineChart'), {
+    type: 'bar',
+    data: {
+      labels: dayEntries.map(([k]) => k),
+      datasets: [{
+        label: 'S$', data: dayEntries.map(([, v]) => parseFloat(v.toFixed(2))),
+        backgroundColor: 'rgba(192,57,43,0.65)', borderColor: '#C0392B',
+        borderWidth: 1, borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 }, color: '#888', maxRotation: 45, autoSkip: false }, grid: { display: false } },
+        y: { ticks: { callback: v => 'S$' + v, font: { size: 11 }, color: '#888' }, grid: { color: 'rgba(128,128,128,0.08)' } }
+      }
+    }
+  });
+
+  renderTable();
+}
+
+// ─── Transaction table ────────────────────────────────────────────────────────
+function setFilter(f, btn) {
+  txFilter = f;
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderTable();
+}
+
+function renderTable() {
+  const q = (document.getElementById('tx-search').value || '').toLowerCase();
+  let shown = allTx;
+  if (txFilter !== 'all') shown = shown.filter(t => t.type === txFilter);
+  if (q) shown = shown.filter(t => t.description.toLowerCase().includes(q) || (t.category || '').toLowerCase().includes(q) || t.date.toLowerCase().includes(q));
+
+  const tbody = document.getElementById('tx-body');
+  tbody.innerHTML = '';
+  shown.forEach(t => {
+    const tr = document.createElement('tr');
+    const col = CAT_COLORS[t.category] || '#95A5A6';
+    const isDB = t.type === 'DB';
+    tr.innerHTML = `
+      <td style="color:var(--t3);font-size:12px">${t.date}</td>
+      <td title="${t.description}">${t.description}</td>
+      <td>${t.category && t.category !== 'Top-up' ? `<span class="tag" style="background:${col}22;color:${col}">${t.category}</span>` : ''}</td>
+      <td class="${isDB ? 'amt-db' : 'amt-cr'}" style="text-align:right">S$${t.amount.toFixed(2)}</td>
+      <td style="text-align:center"><span class="tag" style="background:${isDB ? '#FCEBEBcc' : '#EAF3DEcc'};color:${isDB ? '#A32D2D' : '#3B6D11'}">${t.type}</span></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('tx-count').textContent = shown.length + ' transaction' + (shown.length !== 1 ? 's' : '');
+}
+</script>
+</body>
+</html>
